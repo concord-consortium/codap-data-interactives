@@ -583,9 +583,12 @@ async function importDataIntoCODAP() {
       if (result && result.success) {
         config.datasetID = result.values.id;
       }
-      result = await codapHelper.openCaseTableForDataSet(config.sourceDataset.datasetName);
-      if (result && result.success) {
-        caseTableID = result.values.id;
+      // a plugin can ask for no case table, as with dataContextFromURL's showCaseTable: false
+      if (config.openCaseTable !== false) {
+        result = await codapHelper.openCaseTableForDataSet(config.sourceDataset.datasetName);
+        if (result && result.success) {
+          caseTableID = result.values.id;
+        }
       }
       // codapHelper.openTextBox(config.sourceDataset.datasetName, config.sourceDataset.resourceDescription);
       if (config.contentType === 'application/geo+json') {
@@ -654,7 +657,8 @@ function ensureUniqueDatasetName(proposedName, existingDatasetDefs) {
   }): [];
   while (existingNames.includes(newName)) {
     let match = /^(.*)_([0-9]+)$/.exec(newName);
-    if (match) {
+    // past Number.MAX_SAFE_INTEGER, adding 1 can give back the same number, so add a new suffix instead
+    if (match && Number.isSafeInteger(Number(match[2]) + 1)) {
       newName = `${match[1]}_${Number(match[2])+1}`;
     } else {
       newName = `${newName}_1`;
