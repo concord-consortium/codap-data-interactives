@@ -204,6 +204,13 @@ function prepareKnownTargetDatasetDialog() {
 
 }
 
+// displayMessage sets innerHTML, so text from a data set, like its title, must be escaped
+function escapeHTML(text) {
+  let div = document.createElement('div');
+  div.textContent = text == null ? '' : String(text);
+  return div.innerHTML;
+}
+
 function prepareFoundTargetDatasetDialog(matchingDataset) {
   let matchingMetadata = matchingDataset.metadata || {};
   let uploadTimeSentence = matchingMetadata.importDate
@@ -211,7 +218,7 @@ function prepareFoundTargetDatasetDialog(matchingDataset) {
       : '';
 
   uiControl.displayMessage(
-      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [matchingDataset.title]) +
+      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [escapeHTML(matchingDataset.title)]) +
       ' ' + uploadTimeSentence,
       '#target-message');
   uiControl.setInputValue('target-operation', constants.defaultTargetOperation);
@@ -654,8 +661,9 @@ async function importDataIntoCODAP() {
 
 function ensureUniqueDatasetName(proposedName, existingDatasetDefs) {
   let newName = proposedName
-  let existingNames = existingDatasetDefs? existingDatasetDefs.map(function (dsd) {
-    return dsd.name || dsd.title;
+  // CODAP finds a data context by its title as well as its name, so a new name must match neither
+  let existingNames = existingDatasetDefs? existingDatasetDefs.flatMap(function (dsd) {
+    return [dsd.name, dsd.title].filter(Boolean);
   }): [];
   while (existingNames.includes(newName)) {
     let match = /^(.*)_([0-9]+)$/.exec(newName);
