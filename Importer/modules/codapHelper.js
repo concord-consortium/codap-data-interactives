@@ -236,7 +236,7 @@ async function defineDataSet(config) {
             resource: 'dataContext',
             values: {
               name: config.datasetName,
-              title: config.datasetName,
+              title: config.datasetTitle || config.datasetName,
               metadata: {
                 source: config.metadata.source || config.source,
                 importDate: importDateString,

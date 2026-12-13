@@ -62,6 +62,7 @@ let config = {
   dataStartingRow: null,
   datasetID: null,
   datasetName: constants.defaultDataSetName,
+  datasetTitle: null, // if not set, the title is the name
   downsampling: 'none', // none || random || everyNth || last || first
   downsamplingTargetCount: null, // count we aim to achieve by downsampling
   downsamplingEveryNthInterval: null,// n, if everyNth is selected
@@ -327,6 +328,7 @@ function downsampleEveryNth(data, interval, start) {
 async function createDataSetInCODAP(data, config) {
   let tableConfig = {
     datasetName: config.sourceDataset.datasetName,
+    datasetTitle: config.datasetTitle,
     collectionName: config.collectionName,
     attributeNames: config.sourceDataset.attributeNames,
     attributeDefs: config.sourceDataset.attributeDefs || [],
