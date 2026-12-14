@@ -218,7 +218,7 @@ function prepareFoundTargetDatasetDialog(matchingDataset) {
       : '';
 
   uiControl.displayMessage(
-      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [escapeHTML(matchingDataset.title)]) +
+      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [escapeHTML(matchingDataset.title || matchingDataset.name)]) +
       ' ' + uploadTimeSentence,
       '#target-message');
   uiControl.setInputValue('target-operation', constants.defaultTargetOperation);
