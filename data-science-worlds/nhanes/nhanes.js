@@ -34,16 +34,20 @@ let nhanes = {
     ancestries: {},
     map: null,
 
+    //  the settings below are saved with the document; null means "use the default"
     freshState: {
         sampleNumber: 1,
+        sampleSize : null,
         minAge : null,
-        maxAge : null
+        maxAge : null,
+        chosenAttributes : null     //  names of the checked attributes
     },
 
     initialize: async function () {
         await nhanes.getAllAttributes();
         console.log("NHANES got " + Object.keys(this.allAttributes).length + " attributes from the db.");
         await nhanes.CODAPconnect.initialize(null);
+        nhanes.ui.restoreSettingsFromState();
         nhanes.ui.updateWholeUI();
 
         //      Make sure the correct tab panel comes to the front when the text link is clicked

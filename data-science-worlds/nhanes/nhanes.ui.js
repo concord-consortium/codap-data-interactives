@@ -20,9 +20,41 @@
 nhanes.ui = {
 
     updateWholeUI: function () {
+        nhanes.ui.saveSettingsToState();
         nhanes.ui.refreshCheckboxes();
         nhanes.ui.refreshSampleSummary();
         nhanes.ui.refreshText();
+    },
+
+    //  keep the user's settings in the state, which CODAP saves with the document
+    saveSettingsToState: function () {
+        nhanes.state.sampleSize = document.getElementById("sampleSizeInput").value;
+        nhanes.state.minAge = document.getElementById("minAgeBox").value;
+        nhanes.state.maxAge = document.getElementById("maxAgeBox").value;
+        nhanes.state.chosenAttributes = nhanes.ui.getArrayOfChosenAttributes().map(a => a.name);
+    },
+
+    //  put the settings saved with the document back into the controls.
+    //  A setting that was never saved (null, or a document from before they were saved) keeps its default.
+    restoreSettingsFromState: function () {
+        const tState = nhanes.state;
+
+        if (tState.sampleSize != null) {
+            document.getElementById("sampleSizeInput").value = tState.sampleSize;
+        }
+        if (tState.minAge != null) {
+            document.getElementById("minAgeBox").value = tState.minAge;
+        }
+        if (tState.maxAge != null) {
+            document.getElementById("maxAgeBox").value = tState.maxAge;
+        }
+        if (Array.isArray(tState.chosenAttributes)) {
+            for (let attName in nhanes.allAttributes) {
+                if (nhanes.allAttributes.hasOwnProperty(attName)) {
+                    nhanes.allAttributes[attName].chosen = tState.chosenAttributes.includes(attName);
+                }
+            }
+        }
     },
 
     getArrayOfChosenAttributes: function () {
