@@ -62,6 +62,7 @@ let config = {
   dataStartingRow: null,
   datasetID: null,
   datasetName: constants.defaultDataSetName,
+  datasetTitle: null, // if not set, the title is the name
   downsampling: 'none', // none || random || everyNth || last || first
   downsamplingTargetCount: null, // count we aim to achieve by downsampling
   downsamplingEveryNthInterval: null,// n, if everyNth is selected
@@ -203,6 +204,13 @@ function prepareKnownTargetDatasetDialog() {
 
 }
 
+// displayMessage sets innerHTML, so text from a data set, like its title, must be escaped
+function escapeHTML(text) {
+  let div = document.createElement('div');
+  div.textContent = text == null ? '' : String(text);
+  return div.innerHTML;
+}
+
 function prepareFoundTargetDatasetDialog(matchingDataset) {
   let matchingMetadata = matchingDataset.metadata || {};
   let uploadTimeSentence = matchingMetadata.importDate
@@ -210,7 +218,7 @@ function prepareFoundTargetDatasetDialog(matchingDataset) {
       : '';
 
   uiControl.displayMessage(
-      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [matchingDataset.title]) +
+      localeManager.loc("DG.plugin.Importer.duplicate-dataset-msg", [escapeHTML(matchingDataset.title || matchingDataset.name)]) +
       ' ' + uploadTimeSentence,
       '#target-message');
   uiControl.setInputValue('target-operation', constants.defaultTargetOperation);
@@ -327,6 +335,7 @@ function downsampleEveryNth(data, interval, start) {
 async function createDataSetInCODAP(data, config) {
   let tableConfig = {
     datasetName: config.sourceDataset.datasetName,
+    datasetTitle: config.datasetTitle,
     collectionName: config.collectionName,
     attributeNames: config.sourceDataset.attributeNames,
     attributeDefs: config.sourceDataset.attributeDefs || [],
@@ -583,9 +592,12 @@ async function importDataIntoCODAP() {
       if (result && result.success) {
         config.datasetID = result.values.id;
       }
-      result = await codapHelper.openCaseTableForDataSet(config.sourceDataset.datasetName);
-      if (result && result.success) {
-        caseTableID = result.values.id;
+      // a plugin can ask for no case table, as with dataContextFromURL's showCaseTable: false
+      if (config.openCaseTable !== false) {
+        result = await codapHelper.openCaseTableForDataSet(config.sourceDataset.datasetName);
+        if (result && result.success) {
+          caseTableID = result.values.id;
+        }
       }
       // codapHelper.openTextBox(config.sourceDataset.datasetName, config.sourceDataset.resourceDescription);
       if (config.contentType === 'application/geo+json') {
@@ -649,12 +661,14 @@ async function importDataIntoCODAP() {
 
 function ensureUniqueDatasetName(proposedName, existingDatasetDefs) {
   let newName = proposedName
-  let existingNames = existingDatasetDefs? existingDatasetDefs.map(function (dsd) {
-    return dsd.name || dsd.title;
+  // CODAP finds a data context by its title as well as its name, so a new name must match neither
+  let existingNames = existingDatasetDefs? existingDatasetDefs.flatMap(function (dsd) {
+    return [dsd.name, dsd.title].filter(Boolean);
   }): [];
   while (existingNames.includes(newName)) {
     let match = /^(.*)_([0-9]+)$/.exec(newName);
-    if (match) {
+    // past Number.MAX_SAFE_INTEGER, adding 1 can give back the same number, so add a new suffix instead
+    if (match && Number.isSafeInteger(Number(match[2]) + 1)) {
       newName = `${match[1]}_${Number(match[2])+1}`;
     } else {
       newName = `${newName}_1`;
