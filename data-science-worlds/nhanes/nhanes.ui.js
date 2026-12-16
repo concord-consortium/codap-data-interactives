@@ -28,6 +28,9 @@ nhanes.ui = {
 
     //  keep the user's settings in the state, which CODAP saves with the document
     saveSettingsToState: function () {
+        if (!nhanes.state) {    //  not loaded from CODAP yet; the first update after it loads saves the settings
+            return;
+        }
         nhanes.state.sampleSize = document.getElementById("sampleSizeInput").value;
         nhanes.state.minAge = document.getElementById("minAgeBox").value;
         nhanes.state.maxAge = document.getElementById("maxAgeBox").value;
