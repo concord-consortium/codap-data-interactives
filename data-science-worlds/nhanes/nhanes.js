@@ -34,7 +34,8 @@ let nhanes = {
     ancestries: {},
     map: null,
 
-    //  the settings below are saved with the document; null means "use the default"
+    //  saved with the document. sampleNumber is kept here directly; the other settings live in
+    //  the controls and Attribute.chosen, and are copied here by nhanes.ui.saveSettingsToState().
     freshState: {
         sampleNumber: 1,
         sampleSize : null,
