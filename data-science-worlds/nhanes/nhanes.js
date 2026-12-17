@@ -34,16 +34,21 @@ let nhanes = {
     ancestries: {},
     map: null,
 
+    //  saved with the document. sampleNumber is kept here directly; the other settings live in
+    //  the controls and Attribute.chosen, and are copied here by nhanes.ui.saveSettingsToState().
     freshState: {
         sampleNumber: 1,
+        sampleSize : null,
         minAge : null,
-        maxAge : null
+        maxAge : null,
+        chosenAttributes : null     //  names of the checked attributes
     },
 
     initialize: async function () {
         await nhanes.getAllAttributes();
         console.log("NHANES got " + Object.keys(this.allAttributes).length + " attributes from the db.");
         await nhanes.CODAPconnect.initialize(null);
+        nhanes.ui.restoreSettingsFromState();
         nhanes.ui.updateWholeUI();
 
         //      Make sure the correct tab panel comes to the front when the text link is clicked
